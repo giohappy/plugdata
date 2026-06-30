@@ -1,0 +1,85 @@
+{
+    // ──────────────────────────────────────────────────────────────────────────
+    //  Debug configurations for the plugdata standalone app (MSVC, x64).
+    //  Uses "cppvsdbg" — the Visual Studio debugger from the C/C++ extension
+    //  (ms-vscode.cpptools) — which gives full source-level step debugging,
+    //  breakpoints, watches and call stacks for MSVC-built binaries.
+    //
+    //  Each configuration has a matching preLaunchTask that builds first, so
+    //  pressing F5 rebuilds and launches in one step.
+    // ──────────────────────────────────────────────────────────────────────────
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // plugdata's CMake pins the standalone output to Plugins/Standalone
+            // for BOTH Debug and Release (CMakeLists.txt ~L863-871), so there is
+            // no Debug/Release subfolder — both configs write the same exe. The
+            // preLaunchTask rebuilds it in the right config before launching, so
+            // the exe on disk always matches the configuration you start.
+            "name": "Debug plugdata (Debug build)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/Plugins/Standalone/plugdata.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/Plugins/Standalone",
+            "environment": [],
+            "console": "integratedTerminal",
+            "preLaunchTask": "Build plugdata (Debug)"
+        },
+        {
+            "name": "Run plugdata (Release build)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/Plugins/Standalone/plugdata.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/Plugins/Standalone",
+            "environment": [],
+            "console": "integratedTerminal",
+            "preLaunchTask": "Build plugdata (Release)"
+        },
+        {
+            // Attach to a running process. Use this to debug the VST3 plugin:
+            // build "Build plugdata VST3 (Debug)", launch your DAW, load the
+            // plugdata VST3, then start this config and pick the DAW process
+            // (e.g. reaper.exe) — breakpoints in plugdata's code will hit.
+            // Also works to attach to a standalone plugdata.exe started outside
+            // the debugger. Pick the target from the process list that appears.
+            "name": "Attach to process (DAW host / plugdata.exe)",
+            "type": "cppvsdbg",
+            "request": "attach",
+            "processId": "${command:pickProcess}"
+        },
+        {
+            // Launch Bitwig under the debugger and let the "Child Process Debugger"
+            // extension (albertziegenhagel.childdebugger) follow the process tree
+            // down — launcher -> BitwigStudioApp -> BitwigAudioEngine -> the
+            // sandboxed BitwigPluginHost-* that actually loads the VST3. With the
+            // extension's defaults (childDebugger.general.suspendChildren = true)
+            // each spawned child is held suspended until the debugger attaches, so
+            // breakpoints in plugdata's startup code (e.g. the PluginProcessor
+            // constructor) are hit — no PID picking required.
+            //
+            // Requires the "Child Process Debugger" extension to be installed and
+            // enabled. preLaunchTask rebuilds the VST3 (Debug) so the loaded plugin
+            // matches Plugins/VST3/plugdata.pdb. Adjust the Bitwig path if yours
+            // differs.
+            "name": "Launch Bitwig (auto-attach plugin host, VST3 Debug)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "C:\\Program Files\\Bitwig Studio\\Bitwig Studio.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "C:\\Program Files\\Bitwig Studio",
+            "environment": [],
+            "console": "integratedTerminal",
+            // Opt this session into child-process following. The Child Process
+            // Debugger extension only follows the spawn tree for sessions that set
+            // this flag — without it, only the root (the Bitwig launcher) is
+            // debugged and the plugin host is never attached (no symbols).
+            "autoAttachChildProcess": true,
+            "preLaunchTask": "Build plugdata VST3 (Debug)"
+        }
+    ]
+}

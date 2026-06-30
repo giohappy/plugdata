@@ -1,0 +1,127 @@
+{
+    // ──────────────────────────────────────────────────────────────────────────
+    //  Build tasks for plugdata (MSVC, x64). These call `cmake` directly so the
+    //  chosen configuration (Debug / Release) is explicit and unambiguous.
+    //
+    //  Run "CMake: configure (x64)" ONCE after cloning (or after changing build
+    //  options). Afterwards the build tasks reconfigure automatically if the
+    //  CMakeLists files change (the Visual Studio generator handles that).
+    //
+    //  Requires `cmake` on PATH and Visual Studio 2022 (Desktop C++ workload).
+    // ──────────────────────────────────────────────────────────────────────────
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "CMake: configure (x64)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-S",
+                "${workspaceFolder}",
+                "-B",
+                "${workspaceFolder}/build",
+                "-G",
+                "Visual Studio 17 2022",
+                "-A",
+                "x64",
+                "-DQUICK_BUILD=ON",
+                "-DMAKE_EXECUTABLE=make",
+                // Append JUCE_FORCE_DEBUG=0 to the default MSVC flags so JUCE's
+                // jassert is compiled out (stops the debugger breaking on benign
+                // asserts) while keeping an unoptimised, debuggable build. Remove
+                // `/DJUCE_FORCE_DEBUG=0` to restore assertions. See README.
+                "-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /DJUCE_FORCE_DEBUG=0"
+            ],
+            "problemMatcher": [],
+            "detail": "Generate the Visual Studio build tree in ./build (QUICK_BUILD=ON)."
+        },
+        {
+            "label": "Build plugdata (Debug)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--config",
+                "Debug",
+                "--target",
+                "plugdata_standalone"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$msCompile",
+            "detail": "Build the standalone app in Debug (with symbols, no optimisation)."
+        },
+        {
+            "label": "Build plugdata (Release)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--config",
+                "Release",
+                "--target",
+                "plugdata_standalone"
+            ],
+            "group": "build",
+            "problemMatcher": "$msCompile",
+            "detail": "Build the standalone app optimised (Release)."
+        },
+        {
+            "label": "Build plugdata VST3 (Debug)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--config",
+                "Debug",
+                "--target",
+                "plugdata_VST3"
+            ],
+            "group": "build",
+            "problemMatcher": "$msCompile",
+            "detail": "Build the VST3 plugin (instrument) in Debug."
+        },
+        {
+            "label": "Build plugdata VST3 (Release)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--config",
+                "Release",
+                "--target",
+                "plugdata_VST3"
+            ],
+            "group": "build",
+            "problemMatcher": "$msCompile",
+            "detail": "Build the VST3 plugin (instrument) optimised (Release)."
+        },
+        {
+            "label": "Build plugdata — ALL formats (Release)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--config",
+                "Release"
+            ],
+            "group": "build",
+            "problemMatcher": "$msCompile",
+            "detail": "Build every target (standalone + VST3/AU/LV2/CLAP/AAX plugins). Slow."
+        },
+        {
+            "type": "cmake",
+            "label": "CMake: configure",
+            "command": "configure",
+            "problemMatcher": [],
+            "detail": "CMake template configure task"
+        }
+    ]
+}

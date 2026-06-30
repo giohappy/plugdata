@@ -1,0 +1,53 @@
+{
+    // ──────────────────────────────────────────────────────────────────────────
+    //  CMake Tools — MSVC toolchain configuration for plugdata (Windows / x64)
+    //  Used by the "CMake Tools" extension (ms-vscode.cmake-tools) for IntelliSense
+    //  and for the status-bar Configure/Build buttons. The explicit Debug/Release
+    //  build + debug flow lives in tasks.json and launch.json.
+    // ──────────────────────────────────────────────────────────────────────────
+
+    "cmake.sourceDirectory": "${workspaceFolder}",
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+
+    // Multi-config MSVC generator: a single configure produces both Debug and
+    // Release; you pick the config at build time (no re-configure needed).
+    // If you have Visual Studio 2019 instead, use "Visual Studio 16 2019".
+    "cmake.generator": "Visual Studio 17 2022",
+    "cmake.configureArgs": [
+        "-A",
+        "x64"
+    ],
+
+    // plugdata build options (see CMakeLists.txt for the full list).
+    // QUICK_BUILD=ON skips the slow Gem / sfz~ / ffmpeg / xz targets so that
+    // local build+debug cycles are fast. Set to OFF for a full-feature build.
+    "cmake.configureSettings": {
+        "QUICK_BUILD": "ON",
+        // plugdata's LuaJIT step does find_program(MAKE_EXECUTABLE ... REQUIRED),
+        // which aborts configure if no `make` is on PATH. On Windows this value
+        // is never actually used (LuaJIT builds via msvcbuild.bat), so we seed it
+        // to satisfy the REQUIRED check. Remove this if you install a real `make`.
+        "MAKE_EXECUTABLE": "make",
+        // Append JUCE_FORCE_DEBUG=0 to the default MSVC flags. This disables
+        // JUCE's jassert/jassertfalse (which otherwise hit __debugbreak() and
+        // stop the debugger on benign checks, e.g. relative paths in
+        // pd::Library::findFile during WelcomePanel rendering) WITHOUT optimising
+        // the build — you still get a fully debuggable, unoptimised Debug binary.
+        // Side effect: JUCE_DEBUG-gated code (leak detector, debug-only paths) is
+        // also off. Delete `/DJUCE_FORCE_DEBUG=0` below to get the asserts back.
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc /DJUCE_FORCE_DEBUG=0"
+    },
+
+    // Configure automatically when the folder is opened.
+    "cmake.configureOnOpen": true,
+
+    // Don't pop the build target picker — we drive builds from tasks.json.
+    "cmake.buildBeforeRun": true,
+
+    // Let CMake Tools feed compiler/include info to the C/C++ extension so
+    // IntelliSense, go-to-definition and error squiggles work across the project.
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+
+    // plugdata uses LF line endings (see .clang-format).
+    "files.eol": "\n"
+}

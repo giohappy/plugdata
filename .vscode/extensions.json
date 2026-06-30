@@ -1,0 +1,7 @@
+{
+    // Extensions VS Code will offer to install for this workspace.
+    "recommendations": [
+        "ms-vscode.cpptools",      // C/C++ language support + cppvsdbg debugger
+        "ms-vscode.cmake-tools"    // CMake configure/build integration + IntelliSense
+    ]
+}
